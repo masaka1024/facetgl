@@ -14,7 +14,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "parity": "node tools/physics-parity/check.mjs"
+    "parity": "node tools/physics-parity/check.mjs",
+    "test": "node tools/test/mmdBones.test.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.3",

@@ -2,8 +2,9 @@
 //
 // Those files keep the PMX rigid bodies and joints in extras.mmd as raw PMX values (MMD's
 // left-handed space, unscaled; glTF lengths are MMD lengths × unitScale), and the PMX bones in
-// extras.mmd.bones in PMX order. That is all the physics engine reads from a PMX file except
-// the bone positions, which come from the rest pose of the glTF skeleton.
+// extras.mmd.bones in PMX order (older files: as the skin's joints, see mmdBones.ts). That is
+// all the physics engine reads from a PMX file except the bone positions, which come from the
+// rest pose of the glTF skeleton.
 //
 // Baked physics: a converter can bake the physics into the animation (the hair and skirt
 // bones then carry their own keyframes). A baked bone keeps its animation: its bodies follow
@@ -11,6 +12,7 @@
 // physics for the hair and skirt.
 import * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { readMmdBones } from './mmdBones';
 import { PmxJoint, PmxPhysicsModel, PmxRigidBody, Vec3 } from './physics/engine';
 
 export interface GltfPhysicsSource {
@@ -53,10 +55,11 @@ export function readGltfPhysics(gltf: GLTF): GltfPhysicsInfo {
   const mmd = json.extras?.mmd;
   const rigidBodies: Json[] = Array.isArray(mmd?.rigidBodies) ? mmd.rigidBodies : [];
   const joints: Json[] = Array.isArray(mmd?.joints) ? mmd.joints : [];
-  const mmdBones: Json[] = Array.isArray(mmd?.bones) ? mmd.bones : [];
   const unitScale = num(mmd?.unitScale);
-  if (rigidBodies.length === 0 || mmdBones.length === 0 || !(unitScale > 0)) return NONE;
+  if (rigidBodies.length === 0 || !(unitScale > 0)) return NONE;
   if (!rigidBodies.some((rb) => isSimulated(num(rb.mode)))) return NONE;
+  const mmdBones = readMmdBones(json);
+  if (!mmdBones) return NONE;
 
   // glTF node index → three.js object
   const objectOfNode = new Map<number, THREE.Object3D>();
@@ -65,26 +68,12 @@ export function readGltfPhysics(gltf: GLTF): GltfPhysicsInfo {
     if (node !== undefined && !objectOfNode.has(node)) objectOfNode.set(node, object);
   });
 
-  // PMX bone → glTF node, by name. The skin's joints come first: other nodes (the mesh, the
-  // skeleton root) can share a name with a bone.
-  const nodeOfName = new Map<string, number>();
-  for (const skin of json.skins ?? []) {
-    for (const node of skin.joints ?? []) {
-      const name = json.nodes?.[node]?.name;
-      if (typeof name === 'string' && !nodeOfName.has(name)) nodeOfName.set(name, node);
-    }
-  }
-  (json.nodes ?? []).forEach((node: Json, i: number) => {
-    if (typeof node?.name === 'string' && !nodeOfName.has(node.name)) nodeOfName.set(node.name, i);
-  });
-
   const boneNodes: number[] = [];
   const bones: THREE.Bone[] = [];
   for (const b of mmdBones) {
-    const node = nodeOfName.get(b?.name);
-    const object = node !== undefined ? objectOfNode.get(node) : undefined;
-    if (node === undefined || !(object as THREE.Bone | undefined)?.isBone) return NONE;
-    boneNodes.push(node);
+    const object = objectOfNode.get(b.node);
+    if (!(object as THREE.Bone | undefined)?.isBone) return NONE;
+    boneNodes.push(b.node);
     bones.push(object as THREE.Bone);
   }
 
@@ -113,10 +102,10 @@ export function readGltfPhysics(gltf: GLTF): GltfPhysicsInfo {
   const position = new THREE.Vector3();
   mmdBones.forEach((b, i) => {
     position.setFromMatrixPosition(bones[i].matrixWorld).applyMatrix4(rootInverse).divideScalar(unitScale);
-    model.boneNames.push(String(b.name));
+    model.boneNames.push(b.name);
     model.bonePositions.push(Vec3.of(position.x, position.y, -position.z));
-    model.boneParents.push(index(b.parent));
-    model.boneDeformLayers.push(num(b.deformLayer));
+    model.boneParents.push(b.parent);
+    model.boneDeformLayers.push(b.deformLayer);
   });
 
   let simulated = 0;
