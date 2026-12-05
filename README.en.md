@@ -94,6 +94,7 @@ xattr -dr com.apple.quarantine /Applications/FacetGL.app
 ## About MMD rendering
 
 PMX/PMD files, and glTF files with `extras.mmd` produced by mmd2gltf, are rendered with MMD's shading reproduced.
+`extras.mmd` support follows [schema V1.3.0](https://github.com/masaka1024/mmd2gltf-gui/blob/V1.3.0/mmd2gltf/extrasMmd_schema.md) (older files without `extras.mmd.bones` are read from the skin's joints instead).
 
 ![A GLB converted by mmd2gltf opened with MMD rendering, showing the extras.mmd information (Niconi Solid-chan / Alicia Solid)](docs/screenshots/mmd-extras.png)
 

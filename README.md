@@ -93,6 +93,7 @@ xattr -dr com.apple.quarantine /Applications/FacetGL.app
 ## MMD 表示について
 
 PMX/PMD と、mmd2gltf が出力する `extras.mmd` 付きの glTF は、MMD のシェーディングを再現して描画します。
+`extras.mmd` は [スキーマ V1.3.0](https://github.com/masaka1024/mmd2gltf-gui/blob/V1.3.0/mmd2gltf/extrasMmd_schema.md) に対応しています（`extras.mmd.bones` が無い古いファイルは、skin の joints から同じ情報を読みます）。
 
 ![mmd2gltf で変換した GLB を MMD 表示で開き、extras.mmd の情報を表示したところ (ニコニ立体ちゃん)](docs/screenshots/mmd-extras.png)
 
