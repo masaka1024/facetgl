@@ -33,6 +33,9 @@ const ja = {
   'physics.reset': '物理リセット',
   'physics.resetTitle': 'R: 姿勢を初期状態に戻して物理をやり直します',
   'physics.hint': '{key} + ドラッグでモデルを動かすと、髪やスカートが揺れます',
+  'xr.enter': '立体表示',
+  'xr.exit': '立体表示を終了',
+  'xr.title': 'Meta Quest などの WebXR 対応機器で立体表示します (試験機能)。スティックまたは矢印キーで回転・拡大縮小',
 
   // 表示設定 panel
   'view.edge': '輪郭線の太さ',
@@ -160,6 +163,9 @@ const en: Record<TextKey, string> = {
   'physics.reset': 'Reset physics',
   'physics.resetTitle': 'R: Return to the initial pose and start the physics over',
   'physics.hint': '{key} + drag to move the model and make hair and skirts sway',
+  'xr.enter': '3D view',
+  'xr.exit': 'Exit 3D view',
+  'xr.title': 'Show in 3D on a WebXR device such as Meta Quest (experimental). Turn and resize with the thumbstick or the arrow keys',
 
   'view.edge': 'Outline width',
   'view.edgeNote': 'In MMD view. Line width per 1.0 of edge size (1.0 px matches MMD)',
