@@ -15,6 +15,8 @@ import { loadViewSettings, setupViewSettingsPanel, type ViewSettings } from './v
 import { MAX_FRAME_TIME, ModelPhysics, physicsMesh } from './physics';
 import { MOTION_EXTENSIONS, MmdMotion, isMotionFile, motionTarget } from './motion';
 import { applyStaticTexts, onLanguageChange, t } from './i18n';
+import { setupXr, type XrControl } from './xr';
+import { xrModeFromUrl } from './xrPlacement';
 
 // --- Variables ---
 let scene: THREE.Scene;
@@ -27,6 +29,8 @@ let ambientLight: THREE.AmbientLight;
 let roomEnvironment: THREE.Texture;
 let outlineEffect: OutlineEffect;
 let useOutline = false;
+// 立体表示 (WebXR). Experimental: null unless the URL has "?xr", and then nothing below changes
+let xr: XrControl | null = null;
 const lightDirection = new THREE.Vector3(1, 2, 1.5).normalize();
 let dracoLoader: DRACOLoader;
 let ktx2Loader: KTX2Loader;
@@ -107,6 +111,25 @@ function init() {
   controls = new OrbitControls(cameraRig.active, renderer.domElement);
   controls.enableDamping = true;
   cameraRig.setProjection(viewSettings.projection);
+
+  const xrMode = isTauri ? null : xrModeFromUrl(location.search);
+  if (xrMode) {
+    xr = setupXr(
+      {
+        renderer,
+        scene,
+        camera: () => cameraRig.perspective,
+        controls: () => controls,
+        model: () => currentModel,
+        button: document.getElementById('xr-button') as HTMLButtonElement,
+        onChange: () => {
+          updateXrButton();
+          onWindowResize();
+        },
+      },
+      xrMode,
+    );
+  }
 
   // 6. Lights
   ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
@@ -586,6 +609,7 @@ function refreshTexts() {
   updateMmdButton();
   updatePhysicsButton();
   updatePhysicsHint();
+  updateXrButton();
   viewPanel?.refresh();
   if (!motion) {
     const select = document.getElementById('anim-clip') as HTMLSelectElement;
@@ -757,15 +781,30 @@ function fitLightToModel(model: THREE.Object3D) {
   dirLight.shadow.bias = -0.0005;
 }
 
+function updateXrButton() {
+  const button = document.getElementById('xr-button')!;
+  const on = xr?.presenting() ?? false;
+  button.classList.toggle('active', on);
+  button.textContent = t(on ? 'xr.exit' : 'xr.enter');
+}
+
 function onWindowResize() {
+  // The headset decides the size while it is showing the scene
+  if (xr?.presenting()) return;
   cameraRig.setAspect(window.innerWidth / window.innerHeight);
   renderer.setSize(window.innerWidth, window.innerHeight);
   // Outlines are specified in pixels, so they depend on the canvas height
   applyEdgeScale();
 }
 
+function startLoop() {
+  if (xr) renderer.setAnimationLoop(animate);
+  else animate();
+}
+
 function animate() {
-  requestAnimationFrame(animate);
+  // With 立体表示 available the renderer drives the loop (the headset has its own frame timing)
+  if (!xr) requestAnimationFrame(animate);
   const delta = clock.getDelta();
 
   // With physics on, the motion advances exactly as far as the physics does. On a slow frame the
@@ -779,8 +818,11 @@ function animate() {
   updatePhysics(delta);
   updateAnimationUI();
 
-  controls.update();
-  const camera = cameraRig.active;
+  // 立体表示 always uses the perspective camera, placed by the headset instead of the mouse
+  const presenting = xr?.presenting() ?? false;
+  if (presenting) xr!.update(delta);
+  else controls.update();
+  const camera = presenting ? cameraRig.perspective : cameraRig.active;
   if (useOutline && viewSettings.edgeScale > 0) outlineEffect.render(scene, camera);
   else renderer.render(scene, camera);
 
@@ -819,4 +861,4 @@ function updateFailedNotice() {
 
 // Start the app
 init();
-animate();
+startLoop();
