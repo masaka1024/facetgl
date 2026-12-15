@@ -1,6 +1,6 @@
 // 立体表示 (WebXR, experimental: only with "?xr" in the URL, see xrPlacement.ts).
 //
-// Works with anything that offers an "immersive-vr" session: checked on Meta Quest 3. A small
+// Works with anything that offers an "immersive-vr" session; so far checked only with an emulated Meta Quest 3. A small
 // glasses-free display such as Sony ELF-MN1 should work through its OpenXR runtime ("?xr=display"
 // shows the model 10 cm tall at the origin), but that has not been tried on a real device.
 //

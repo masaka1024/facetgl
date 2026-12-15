@@ -132,6 +132,17 @@ using the rigid bodies and joints stored in `extras.mmd`, and sway along with th
   and "kick" the hair (at the cost of slightly slower playback). When the motion loops or you seek,
   rigid bodies are re-placed around the new pose
 
+## 3D view (WebXR, experimental)
+
+Open the web version with `?xr` added to the URL (<https://masaka1024.github.io/facetgl/?xr>): on a WebXR device, a "3D view" button appears once a model is open. Meant for Meta Quest 3; so far checked only with an emulator.
+
+- The model stands on the floor in front of you, about 1 m tall
+- Turn it with the controller's thumbstick (or the arrow keys on a PC) left / right, resize it with up / down
+- Motions and physics keep running
+- Press the button again, or leave from the device, to end
+
+`?xr=display` is for small glasses-free 3D displays such as Sony ELF-MN1: the model is shown about 10 cm tall at the origin. This has not been tried on a real device. The desktop version does not support WebXR.
+
 ## Building from source
 
 Requirements: [Node.js](https://nodejs.org/) 18 or later, [Rust](https://rustup.rs/), and
