@@ -1,8 +1,11 @@
-// 立体表示 (WebXR, experimental: only with "?xr" in the URL, see xrPlacement.ts).
+// 立体表示 (WebXR).
 //
-// Works with anything that offers an "immersive-vr" session; so far checked only with an emulated Meta Quest 3. A small
+// Works with anything that offers an "immersive-vr" session; checked on Meta Quest 3. A small
 // glasses-free display such as Sony ELF-MN1 should work through its OpenXR runtime ("?xr=display"
 // shows the model 10 cm tall at the origin), but that has not been tried on a real device.
+//
+// Nothing here touches the renderer until the button is pressed: people who never use it get
+// exactly the flat-screen viewer.
 //
 // The model stays where it is; the camera is put in a rig that is moved, turned and scaled
 // (xrPlacement.ts), so physics and motions run exactly as on the flat screen.
@@ -17,7 +20,8 @@ export interface XrHost {
   controls: () => OrbitControls;
   model: () => THREE.Object3D | null;
   button: HTMLButtonElement;
-  // Called when the 立体表示 starts and ends
+  // Called just before the 立体表示 starts (the renderer must drive the frame loop from then on)
+  // and after it has ended
   onChange: (presenting: boolean) => void;
 }
 
@@ -50,7 +54,6 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
   // The flat-screen camera, restored at the end
   const saved = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), near: 0, far: 0, fov: 0, zoom: 1 };
 
-  renderer.xr.enabled = true;
   xr?.isSessionSupported('immersive-vr').then(
     (supported) => document.body.classList.toggle('xr-available', supported),
     () => {}, // e.g. blocked by a permissions policy: the button stays hidden
@@ -96,14 +99,15 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
       controls.enabled = false;
       next.addEventListener('end', end);
       session = next;
+      place();
+      renderer.xr.enabled = true;
+      host.onChange(true);
       try {
         await renderer.xr.setSession(next);
       } catch (error) {
         await next.end();
         throw error;
       }
-      place();
-      host.onChange(true);
     } catch (error) {
       console.error('WebXR session failed to start', error);
     } finally {
@@ -128,7 +132,10 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
     camera.updateProjectionMatrix();
     host.controls().enabled = true;
     // After three.js's own 'end' handler, which gives the canvas its size back
-    setTimeout(() => host.onChange(false), 0);
+    setTimeout(() => {
+      renderer.xr.enabled = false;
+      host.onChange(false);
+    }, 0);
   }
 
   function place() {

@@ -98,7 +98,7 @@
         body.loaded.has-physics #physics-button, body.loaded.physics-baked #physics-button { display: inline-block; }
         #physics-button:disabled { opacity: 0.6; cursor: default; background: #222; color: #aaa; }
         body.loaded.has-physics.physics-on #physics-reset { display: inline-block; }
-        /* 立体表示 (WebXR, experimental: "?xr") */
+        /* 立体表示 (WebXR) */
         #xr-button { display: none; }
         body.loaded.xr-available #xr-button { display: inline-block; }
         #xr-button.active { background: #1f3a4a; border-color: #6cf; color: #d8f4ff; }
@@ -165,7 +165,7 @@
         <button id="mmd-button" data-i18n-title="mmd.title" title="extras.mmd（PMX の材質情報）を検出しました。クリックで MMD 表示と glTF 標準表示を切り替えます">MMD表示: ON</button>
         <button id="physics-button" data-i18n="physics.off" data-i18n-title="physics.title" title="F: 髪やスカートの剛体を物理演算で動かします (試験機能)">物理: OFF</button>
         <button id="physics-reset" data-i18n="physics.reset" data-i18n-title="physics.resetTitle" title="R: 姿勢を初期状態に戻して物理をやり直します">物理リセット</button>
-        <button id="xr-button" data-i18n="xr.enter" data-i18n-title="xr.title" title="Meta Quest などの WebXR 対応機器で立体表示します (試験機能)。スティックまたは矢印キーで回転・拡大縮小">立体表示</button>
+        <button id="xr-button" data-i18n="xr.enter" data-i18n-title="xr.title" title="Meta Quest などの WebXR 対応機器で立体表示します。スティックまたは矢印キーで回転・拡大縮小">立体表示</button>
         <div id="info">FacetGL</div>
     </div>
     <div id="view-panel">

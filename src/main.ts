@@ -29,8 +29,10 @@ let ambientLight: THREE.AmbientLight;
 let roomEnvironment: THREE.Texture;
 let outlineEffect: OutlineEffect;
 let useOutline = false;
-// 立体表示 (WebXR). Experimental: null unless the URL has "?xr", and then nothing below changes
+// 立体表示 (WebXR, web version only). Until its button is pressed nothing below changes
 let xr: XrControl | null = null;
+let xrLoop = false; // the renderer drives the frame loop (only while 立体表示 is on)
+let frameRequest = 0;
 const lightDirection = new THREE.Vector3(1, 2, 1.5).normalize();
 let dracoLoader: DRACOLoader;
 let ktx2Loader: KTX2Loader;
@@ -112,8 +114,7 @@ function init() {
   controls.enableDamping = true;
   cameraRig.setProjection(viewSettings.projection);
 
-  const xrMode = isTauri ? null : xrModeFromUrl(location.search);
-  if (xrMode) {
+  if (!isTauri) {
     xr = setupXr(
       {
         renderer,
@@ -122,12 +123,13 @@ function init() {
         controls: () => controls,
         model: () => currentModel,
         button: document.getElementById('xr-button') as HTMLButtonElement,
-        onChange: () => {
+        onChange: (presenting) => {
+          setXrLoop(presenting);
           updateXrButton();
           onWindowResize();
         },
       },
-      xrMode,
+      xrModeFromUrl(location.search),
     );
   }
 
@@ -797,14 +799,23 @@ function onWindowResize() {
   applyEdgeScale();
 }
 
-function startLoop() {
-  if (xr) renderer.setAnimationLoop(animate);
-  else animate();
+// A headset has its own frame timing, so while 立体表示 is on the renderer calls animate. The
+// rest of the time the loop is our own: it asks for the next frame first, so an error in one
+// frame does not freeze the view.
+function setXrLoop(on: boolean) {
+  if (on === xrLoop) return;
+  xrLoop = on;
+  if (on) {
+    cancelAnimationFrame(frameRequest);
+    renderer.setAnimationLoop(animate);
+  } else {
+    renderer.setAnimationLoop(null);
+    frameRequest = requestAnimationFrame(animate);
+  }
 }
 
 function animate() {
-  // With 立体表示 available the renderer drives the loop (the headset has its own frame timing)
-  if (!xr) requestAnimationFrame(animate);
+  if (!xrLoop) frameRequest = requestAnimationFrame(animate);
   const delta = clock.getDelta();
 
   // With physics on, the motion advances exactly as far as the physics does. On a slow frame the
@@ -861,4 +872,4 @@ function updateFailedNotice() {
 
 // Start the app
 init();
-startLoop();
+animate();
