@@ -8,9 +8,9 @@ export interface ViewSettings {
 }
 
 // MMD's default camera view angle is 30 degrees, and MMD-compatible renderers draw an
-// edge of size 1.0 one pixel wide.
+// edge of size 1.0 one pixel wide. The default outline is thinner than that (0.35 px).
 export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
-  edgeScale: 1,
+  edgeScale: 0.35,
   projection: 'perspective',
   fov: 30,
 };
@@ -59,7 +59,7 @@ export function setupViewSettingsPanel(initial: ViewSettings, onChange: (setting
 
   const render = () => {
     edge.value = String(settings.edgeScale);
-    edgeValue.textContent = settings.edgeScale === 0 ? t('view.edgeOff') : `${settings.edgeScale.toFixed(1)} px`;
+    edgeValue.textContent = settings.edgeScale === 0 ? t('view.edgeOff') : `${settings.edgeScale.toFixed(2)} px`;
     fov.value = String(settings.fov);
     fovValue.textContent = `${settings.fov}°`;
     fov.disabled = settings.projection === 'orthographic';

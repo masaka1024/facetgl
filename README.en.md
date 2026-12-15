@@ -106,7 +106,7 @@ color = color × toon(N·L) + specular × light color × pow(N·H, specular powe
 - Computed in sRGB space just like MMD, with MMD's default light color (154, 154, 154)
 - Toon textures are sampled with LINEAR filtering, CLAMP and no mipmaps (same as MMD)
 - Sphere maps are sampled using the view-space normal (`u = N.x·0.5+0.5`, `v = 0.5−N.y·0.5`)
-- Outlines are "edge size × setting" pixels (default 1.0 px). Per-vertex edge scale (`_EDGESCALE`) is not supported
+- Outlines are "edge size × setting" pixels (default 0.35 px; 1.0 px matches MMD). Per-vertex edge scale (`_EDGESCALE`) is not supported
 - Self-shadows are not drawn, matching MMD's default settings
 
 ## Physics (experimental)
