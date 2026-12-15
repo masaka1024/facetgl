@@ -19,11 +19,9 @@ const HEADSET_DISTANCE = 1.2;
 const ASSUMED_EYE_HEIGHT = 1.0; // when the device gives no floor: the origin is at the eyes
 const DISPLAY_HEIGHT = 0.1; // small glasses-free displays such as ELF-MN1 (not verified)
 
-// The feature is experimental: "?xr" turns it on, "?xr=display" for a small 3D display
-export function xrModeFromUrl(search: string): XrMode | null {
-  const params = new URLSearchParams(search);
-  if (!params.has('xr')) return null;
-  return params.get('xr') === 'display' ? 'display' : 'headset';
+// A headset unless the URL says "?xr=display" (a small 3D display)
+export function xrModeFromUrl(search: string): XrMode {
+  return new URLSearchParams(search).get('xr') === 'display' ? 'display' : 'headset';
 }
 
 // box: the model's bounding box in the scene. yaw: the direction the viewer sees the model from

@@ -28,9 +28,9 @@ const near = (actual, expected) => {
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-9, `${actual} != ${expected}`));
 };
 
-test('the feature is off unless the URL asks for it', () => {
-  assert.equal(xrModeFromUrl(''), null);
-  assert.equal(xrModeFromUrl('?foo=1'), null);
+test('a headset unless the URL asks for a small display', () => {
+  assert.equal(xrModeFromUrl(''), 'headset');
+  assert.equal(xrModeFromUrl('?foo=1'), 'headset');
   assert.equal(xrModeFromUrl('?xr'), 'headset');
   assert.equal(xrModeFromUrl('?foo=1&xr=1'), 'headset');
   assert.equal(xrModeFromUrl('?xr=display'), 'display');
