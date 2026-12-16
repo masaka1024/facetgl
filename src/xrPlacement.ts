@@ -24,6 +24,19 @@ export function xrModeFromUrl(search: string): XrMode {
   return new URLSearchParams(search).get('xr') === 'display' ? 'display' : 'headset';
 }
 
+// The real height (meters, in the device's space) of the point the model is resized around when
+// the viewpoint is not raised: its feet for a headset, its center on a small display
+export function anchorHeight(mode: XrMode, floor: boolean) {
+  return mode === 'display' || floor ? 0 : -ASSUMED_EYE_HEIGHT;
+}
+
+// Resizing by `factor` scales everything from the anchor, so the part of the model in front of
+// the eyes would slide up or down. This is the lift that keeps it in place. eyeAboveAnchor: the
+// viewer's eye height minus anchorHeight() (0 on a small display, which resizes around its center).
+export function liftAfterZoom(lift: number, eyeAboveAnchor: number, factor: number) {
+  return (eyeAboveAnchor + lift) * factor - eyeAboveAnchor;
+}
+
 // box: the model's bounding box in the scene. yaw: the direction the viewer sees the model from
 // (0 = from +Z). zoom: 1 = the size above, 2 = twice as big. floor: the real origin is on the
 // floor (otherwise at the eyes). lift: how far the viewpoint is raised, in real meters (the model
@@ -43,7 +56,7 @@ export function placeRig(
 
   // The scene point `anchor` appears at the real point `real`
   const anchor: Vec3 = mode === 'display' ? [center[0], center[1], center[2]] : [center[0], box.min[1], center[2]];
-  const real: Vec3 = mode === 'display' ? [0, 0, 0] : [0, floor ? 0 : -ASSUMED_EYE_HEIGHT, -HEADSET_DISTANCE];
+  const real: Vec3 = [0, anchorHeight(mode, floor), mode === 'display' ? 0 : -HEADSET_DISTANCE];
 
   // position = anchor - Ry(yaw) · (scale · real)
   const x = real[0] * scale;

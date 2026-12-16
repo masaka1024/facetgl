@@ -11,7 +11,7 @@
 // (xrPlacement.ts), so physics and motions run exactly as on the flat screen.
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { placeRig, type Vec3, type XrMode } from './xrPlacement';
+import { anchorHeight, liftAfterZoom, placeRig, type Vec3, type XrMode } from './xrPlacement';
 
 export interface XrHost {
   renderer: THREE.WebGLRenderer;
@@ -36,8 +36,8 @@ const NEAR = 0.05;
 const FAR = 200;
 const TURN_SPEED = 1.5; // radians per second with the stick fully tilted
 const ZOOM_SPEED = 1.0; // e-foldings per second
-const LIFT_SPEED = 0.5; // meters per second
-const MAX_LIFT = 3; // meters up or down
+const LIFT_SPEED = 0.5; // meters per second (faster when the model is enlarged)
+const MAX_LIFT = 30; // meters up or down
 const DEAD_ZONE = 0.2;
 const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'];
 
@@ -179,8 +179,15 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
     }
     // Tilting right turns the model counter-clockwise seen from above (the viewer goes the other way)
     yaw -= turn * TURN_SPEED * delta;
-    zoom = THREE.MathUtils.clamp(zoom * Math.exp(grow * ZOOM_SPEED * delta), 0.1, 10);
-    lift = THREE.MathUtils.clamp(lift + rise * LIFT_SPEED * delta, -MAX_LIFT, MAX_LIFT);
+    const zoomed = THREE.MathUtils.clamp(zoom * Math.exp(grow * ZOOM_SPEED * delta), 0.1, 10);
+    if (zoomed !== zoom) {
+      // Resize around what is in front of the eyes, so that the view does not slide up or down.
+      // The camera's own position is the head in the device's space (three.js sets it each frame).
+      const eye = mode === 'display' ? 0 : host.camera().position.y - anchorHeight(mode, floor);
+      lift = liftAfterZoom(lift, eye, zoomed / zoom);
+      zoom = zoomed;
+    }
+    lift = THREE.MathUtils.clamp(lift + rise * LIFT_SPEED * Math.max(1, zoom) * delta, -MAX_LIFT, MAX_LIFT);
     place();
   }
 
