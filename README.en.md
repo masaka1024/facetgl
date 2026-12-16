@@ -137,7 +137,8 @@ using the rigid bodies and joints stored in `extras.mmd`, and sway along with th
 Open the web version on a WebXR device: a "3D view" button appears once a model is open. Checked in the browser of Meta Quest 3.
 
 - The model stands on the floor in front of you, about 1 m tall
-- Turn it with the controller's thumbstick (or the arrow keys on a PC) left / right, resize it with up / down
+- Controller thumbsticks: left / right turns the model, the right stick up / down resizes it, the left stick up / down changes the height of your viewpoint (up raises it)
+- On a PC keyboard: ← → to turn, ↑ ↓ to resize, PageUp / PageDown for the viewpoint height
 - Motions and physics keep running
 - Press the button again, or leave from the device, to end
 

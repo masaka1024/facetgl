@@ -27,7 +27,7 @@ export interface XrHost {
 
 export interface XrControl {
   presenting(): boolean;
-  // Every frame while presenting: thumbsticks / arrow keys turn and resize the model
+  // Every frame while presenting: thumbsticks / keys turn and resize the model and raise the viewpoint
   update(delta: number): void;
 }
 
@@ -36,8 +36,10 @@ const NEAR = 0.05;
 const FAR = 200;
 const TURN_SPEED = 1.5; // radians per second with the stick fully tilted
 const ZOOM_SPEED = 1.0; // e-foldings per second
+const LIFT_SPEED = 0.5; // meters per second
+const MAX_LIFT = 3; // meters up or down
 const DEAD_ZONE = 0.2;
-const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'];
 
 export function setupXr(host: XrHost, mode: XrMode): XrControl {
   const { renderer, button } = host;
@@ -49,6 +51,7 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
   let floor = false;
   let yaw = 0;
   let zoom = 1;
+  let lift = 0; // how far the viewpoint is raised, in real meters
   let placedModel: THREE.Object3D | null = null;
   let box: { min: Vec3; max: Vec3 } = { min: [0, 0, 0], max: [0, 0, 0] };
   // The flat-screen camera, restored at the end
@@ -90,6 +93,7 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
       // Seen from the same side as on the flat screen
       yaw = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
       zoom = 1;
+      lift = 0;
       placedModel = null;
 
       host.scene.add(rig);
@@ -148,7 +152,7 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
       if (bounds.isEmpty()) bounds.set(new THREE.Vector3(), new THREE.Vector3());
       box = { min: bounds.min.toArray(), max: bounds.max.toArray() };
     }
-    const placement = placeRig(box, mode, yaw, zoom, floor);
+    const placement = placeRig(box, mode, yaw, zoom, floor, lift);
     rig.position.fromArray(placement.position);
     rig.rotation.set(0, placement.yaw, 0);
     rig.scale.setScalar(placement.scale);
@@ -159,6 +163,7 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
     if (!session) return;
     let turn = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
     let grow = (keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0);
+    let rise = (keys.has('PageUp') ? 1 : 0) - (keys.has('PageDown') ? 1 : 0);
     for (const source of session.inputSources) {
       const axes = source.gamepad?.axes;
       if (!axes) continue;
@@ -166,11 +171,16 @@ export function setupXr(host: XrHost, mode: XrMode): XrControl {
       const x = axes.length >= 4 ? axes[2] : axes[0] ?? 0;
       const y = axes.length >= 4 ? axes[3] : axes[1] ?? 0;
       if (Math.abs(x) > DEAD_ZONE) turn += x;
-      if (Math.abs(y) > DEAD_ZONE) grow -= y; // pushing the stick forward gives a negative value
+      if (Math.abs(y) <= DEAD_ZONE) continue;
+      // Pushing a stick forward gives a negative value. The left stick raises the viewpoint,
+      // the right one (or a controller that is neither) resizes the model.
+      if (source.handedness === 'left') rise -= y;
+      else grow -= y;
     }
     // Tilting right turns the model counter-clockwise seen from above (the viewer goes the other way)
     yaw -= turn * TURN_SPEED * delta;
     zoom = THREE.MathUtils.clamp(zoom * Math.exp(grow * ZOOM_SPEED * delta), 0.1, 10);
+    lift = THREE.MathUtils.clamp(lift + rise * LIFT_SPEED * delta, -MAX_LIFT, MAX_LIFT);
     place();
   }
 

@@ -65,6 +65,15 @@ test('display: the model is 10 cm tall, centered on the origin', () => {
   near(p.position, [1, 10, 2]);
 });
 
+test('raising the viewpoint lowers the model by the same real distance', () => {
+  // 0.5 m up at 20 units per meter: the viewer is 10 units higher in the scene
+  near(placeRig(box, 'headset', 0, 1, true, 0.5).position, [1, 10, 2 + 24]);
+  near(placeRig(box, 'headset', 0, 2, true, 0.5).position, [1, 5, 2 + 12]);
+  near(placeRig(box, 'display', 0, 1, false, -0.01).position, [1, 10 - 2, 2]);
+  // Not given: the same as 0
+  near(placeRig(box, 'headset', 0, 1, true).position, placeRig(box, 'headset', 0, 1, true, 0).position);
+});
+
 test('flat and empty models still give a usable scale', () => {
   const flat = placeRig({ min: [0, 0, 0], max: [4, 0, 2] }, 'headset', 0, 1, true);
   assert.equal(flat.scale, 4);
