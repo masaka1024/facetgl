@@ -35,7 +35,7 @@ const ja = {
   'physics.hint': '{key} + ドラッグでモデルを動かすと、髪やスカートが揺れます',
   'xr.enter': '立体表示',
   'xr.exit': '立体表示を終了',
-  'xr.title': 'Meta Quest などの WebXR 対応機器で立体表示します。スティックまたは矢印キーで回転・拡大縮小',
+  'xr.title': 'Meta Quest などの WebXR 対応機器で立体表示します。スティックの左右で回転、右スティックの上下で拡大縮小、左スティックの上下で視点の高さ',
 
   // 表示設定 panel
   'view.edge': '輪郭線の太さ',
@@ -165,7 +165,7 @@ const en: Record<TextKey, string> = {
   'physics.hint': '{key} + drag to move the model and make hair and skirts sway',
   'xr.enter': '3D view',
   'xr.exit': 'Exit 3D view',
-  'xr.title': 'Show in 3D on a WebXR device such as Meta Quest. Turn and resize with the thumbstick or the arrow keys',
+  'xr.title': 'Show in 3D on a WebXR device such as Meta Quest. Thumbsticks: left / right turns, right stick up / down resizes, left stick up / down raises the viewpoint',
 
   'view.edge': 'Outline width',
   'view.edgeNote': 'In MMD view. Line width per 1.0 of edge size (1.0 px matches MMD)',

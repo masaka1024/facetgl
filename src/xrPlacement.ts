@@ -26,8 +26,16 @@ export function xrModeFromUrl(search: string): XrMode {
 
 // box: the model's bounding box in the scene. yaw: the direction the viewer sees the model from
 // (0 = from +Z). zoom: 1 = the size above, 2 = twice as big. floor: the real origin is on the
-// floor (otherwise at the eyes).
-export function placeRig(box: { min: Vec3; max: Vec3 }, mode: XrMode, yaw: number, zoom: number, floor: boolean): RigPlacement {
+// floor (otherwise at the eyes). lift: how far the viewpoint is raised, in real meters (the model
+// appears that much lower).
+export function placeRig(
+  box: { min: Vec3; max: Vec3 },
+  mode: XrMode,
+  yaw: number,
+  zoom: number,
+  floor: boolean,
+  lift = 0,
+): RigPlacement {
   const size = box.max.map((v, i) => v - box.min[i]);
   const center = box.min.map((v, i) => (v + box.max[i]) / 2);
   const height = size[1] || Math.max(size[0], size[2]) || 1;
@@ -39,7 +47,7 @@ export function placeRig(box: { min: Vec3; max: Vec3 }, mode: XrMode, yaw: numbe
 
   // position = anchor - Ry(yaw) · (scale · real)
   const x = real[0] * scale;
-  const y = real[1] * scale;
+  const y = (real[1] - lift) * scale;
   const z = real[2] * scale;
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
