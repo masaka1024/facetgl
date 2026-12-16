@@ -19,7 +19,7 @@ await esbuild.build({
   outfile: join(out, 'xrPlacement.mjs'),
   logLevel: 'silent',
 });
-const { xrModeFromUrl, placeRig } = await import(pathToFileURL(join(out, 'xrPlacement.mjs')).href);
+const { xrModeFromUrl, placeRig, liftAfterZoom } = await import(pathToFileURL(join(out, 'xrPlacement.mjs')).href);
 
 // A PMX-sized model: 20 units tall, standing on y = 0, a little off-center
 const box = { min: [-3, 0, 1], max: [5, 20, 3] };
@@ -72,6 +72,25 @@ test('raising the viewpoint lowers the model by the same real distance', () => {
   near(placeRig(box, 'display', 0, 1, false, -0.01).position, [1, 10 - 2, 2]);
   // Not given: the same as 0
   near(placeRig(box, 'headset', 0, 1, true).position, placeRig(box, 'headset', 0, 1, true, 0).position);
+});
+
+test('resizing keeps the part of the model at eye height at eye height', () => {
+  // The scene height seen at eye level (eyes 1.6 m above the floor) before and after doubling
+  const eye = 1.6;
+  const sceneAtEye = (zoom, lift) => {
+    const p = placeRig(box, 'headset', 0, zoom, true, lift);
+    return p.position[1] + eye * p.scale;
+  };
+  for (const lift of [0, -0.9, 0.5]) {
+    const after = liftAfterZoom(lift, eye, 2);
+    assert.ok(Math.abs(sceneAtEye(2, after) - sceneAtEye(1, lift)) < 1e-9);
+  }
+  // Without a floor the model's feet are 1 m below the origin, which is at the eyes
+  const p1 = placeRig(box, 'headset', 0, 1, false, 0.2);
+  const p2 = placeRig(box, 'headset', 0, 0.5, false, liftAfterZoom(0.2, 1, 0.5));
+  assert.ok(Math.abs(p1.position[1] - p2.position[1]) < 1e-9);
+  // A small display resizes around its center: nothing to correct
+  assert.equal(liftAfterZoom(0.3, 0, 2), 0.6);
 });
 
 test('flat and empty models still give a usable scale', () => {
