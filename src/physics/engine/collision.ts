@@ -73,7 +73,9 @@ export class PersistentManifold {
       const cp = pts[i];
       const worldA = this.bodyA.worldTransform.transformPoint(cp.localPointA);
       const worldB = this.bodyB.worldTransform.transformPoint(cp.localPointB);
-      const d = worldA.sub(worldB).dot(cp.normal);
+      // The normal points from A to B (Bullet's points from B to A), so the distance is
+      // (B - A)·n: positive = gap, negative = penetration (engine issue #4).
+      const d = worldB.sub(worldA).dot(cp.normal);
       cp.positionWorldA = worldA;
       cp.positionWorldB = worldB;
       cp.distance = d;
@@ -81,7 +83,7 @@ export class PersistentManifold {
         pts.splice(i, 1);
         continue;
       }
-      const projected = worldA.sub(cp.normal.mul(d));
+      const projected = worldA.add(cp.normal.mul(d));
       const diff2 = worldB.sub(projected);
       if (diff2.lengthSquared > thr2) {
         pts.splice(i, 1);
@@ -169,7 +171,7 @@ export class PersistentManifold {
       const cp = pts[i];
       const worldA = this.bodyA.worldTransform.transformPoint(cp.localPointA);
       const worldB = this.bodyB.worldTransform.transformPoint(cp.localPointB);
-      const diff = worldA.sub(worldB);
+      const diff = worldB.sub(worldA); // the normal points from A to B (engine issue #4)
       const d = diff.dot(cp.normal);
       const lateral = diff.sub(cp.normal.mul(d));
       if (d > F_004 || lateral.lengthSquared > F_0004SQ) {
