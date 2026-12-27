@@ -54,7 +54,7 @@ static class Dumper
         if (cfg == "2")
         {
             Joint.BulletLimitRowGating = false; Joint.AngularMixedAxes = false; Joint.BulletAngleConvention = false; Joint.LinearLeverMode = 0;
-            w.ContactPoolOrder = true; GjkEpa.BulletContactThreshold = false; w.JointVelocityIterations = 15; PersistentManifold.SymmetricBreakingDistance = false;
+            w.ContactPoolOrder = true; GjkEpa.BulletContactThreshold = false; w.JointVelocityIterations = 15; PersistentManifold.SymmetricBreakingDistance = true;
         }
 
         var bind = model.BonePositions;

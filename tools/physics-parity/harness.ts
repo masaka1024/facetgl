@@ -32,6 +32,21 @@ console.log('=== TS port harness ===');
   let mn = 999; for (let i = 0; i < 600; i++) { w.stepSimulation(f(1 / 60)); const y = bob.worldTransform.origin.y; if (i > 200) mn = Math.min(mn, y); }
   check('SpringPendulum (発散せず有限)', !Number.isNaN(mn) && mn > 0 && mn < 5, `minY=${R(mn)}`); }
 
+// resting boxes: worst height error over the last 5 s of 20 s (engine issue #4). The last row is FacetGL's own step.
+{ const flat = Vec3.of(1, 0.3, 1), cube = Vec3.of(0.5, 0.5, 0.5);
+  const cases: [string, Vec3, number, number, number, number[]][] = [['平たい箱', flat, 30, 4, 0, [1]], ['平たい箱', flat, 30, 2, 0, [1]], ['平たい箱', flat, 60, 1, 0, [1]],
+    ['立方体', cube, 30, 4, 0, [2]], ['傾けて落とした箱', flat, 30, 4, 0.35, [1.6]], ['箱の2段重ね', flat, 30, 4, 0, [0.5, 1.4]], ['立方体', cube, 60, 2, 0, [2]]];
+  for (const [name, half, hz, sub, tilt, heights] of cases) {
+    const dt = f(1 / hz); const w = new PhysicsWorld(); w.gravity = new Vec3(0, -98, 0); w.fixedTimeStep = dt; w.subSteps = sub;
+    const floor = kin(new BoxShape(new Vec3(20, 1, 20)), new Vec3(0, -1, 0)); floor.friction = 0.5; w.addBody(floor);
+    const boxes = heights.map((h) => { const b = dyn(new BoxShape(half), 1, Vec3.of(0, h, 0)); b.friction = 0.5;
+      if (tilt) b.worldTransform = new RigidTransform(new Quat(0, 0, f(Math.sin(f(f(tilt) / 2))), f(Math.cos(f(f(tilt) / 2)))), b.worldTransform.origin); w.addBody(b); return b; });
+    const steps = 20 * hz; let worst = 0;
+    for (let i = 0; i < steps; i++) { w.stepSimulation(dt); if (i < (steps * 3) / 4) continue;
+      boxes.forEach((b, k) => { const e = Math.abs(f(b.worldTransform.origin.y - f(half.y * (2 * k + 1)))); worst = Number.isNaN(e) ? Infinity : Math.max(worst, e); }); }
+    check(`床の箱の高さ (${name} 1/${hz}秒・${sub}分割)`, worst < 0.002, `ずれの最大=${worst.toFixed(4)} (<0.002)`);
+  } }
+
 // modelA smoke (default world: 30 Hz, 4 substeps, no reset)
 { GjkEpa.epaIterCapHits = 0; GjkEpa.epaFaceCapHits = 0;
   const b = PmxPhysicsBuilder.build(loadModel()); const w = b.world; w.gravity = new Vec3(0, -98, 0);
