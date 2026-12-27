@@ -54,7 +54,7 @@ if (cfg === '1') {
 }
 if (cfg === '2') {
   Joint.bulletLimitRowGating = false; Joint.angularMixedAxes = false; Joint.bulletAngleConvention = false; Joint.linearLeverMode = 0;
-  w.contactPoolOrder = true; GjkEpa.bulletContactThreshold = false; w.jointVelocityIterations = 15; PersistentManifold.symmetricBreakingDistance = false;
+  w.contactPoolOrder = true; GjkEpa.bulletContactThreshold = false; w.jointVelocityIterations = 15; PersistentManifold.symmetricBreakingDistance = true;
 }
 
 const bind = model.bonePositions;

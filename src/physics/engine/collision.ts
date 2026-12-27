@@ -57,8 +57,12 @@ export class PersistentManifold {
 
   /** Task 51: Bullet 2.75 btPersistentManifold point management (default true). */
   static bulletManifoldPoints = true;
-  /** Task 67/68: freshness-gated symmetric breaking distance (default true). */
-  static symmetricBreakingDistance = true;
+  /**
+   * Task 67/68: freshness-gated symmetric breaking distance (default false, engine issue #4).
+   * When on, it also drops the corner points that hold up a resting box (box-box finds only one
+   * point per step), so boxes sink into the floor.
+   */
+  static symmetricBreakingDistance = false;
 
   private get breakingThreshold() {
     return Math.min(GjkEpa.bulletBreakingThresholdOf(this.bodyA.shape), GjkEpa.bulletBreakingThresholdOf(this.bodyB.shape));
