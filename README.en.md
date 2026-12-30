@@ -121,6 +121,10 @@ using the rigid bodies and joints stored in `extras.mmd`, and sway along with th
   in a Bullet 2.75–compatible way. It is the same engine used by the Unity / UE5 importers
 - The port performs all calculations with the same rounding as 32-bit floats (C# `float`).
   With the same model and the same input, the position, rotation and velocity of every rigid body have been confirmed to match the C# version bit for bit
+- **Hair, skirts and capes may move differently in the web version and in desktop version v0.7.0.** After v0.7.0,
+  the engine-specific setting `symmetricBreakingDistance`, which discards contact points, was turned off by default, as in the C# version
+  (when on, boxes resting on the floor sink into it; see [mmd2gltf-cs-physics Issue #4](https://github.com/masaka1024/mmd2gltf-cs-physics/issues/4)).
+  The web version already has this change; the desktop version will get it in the next release
 - Targets are PMX and the `extras.mmd` of glTF files converted by mmd2gltf (PMD is not supported). glTF is assembled from the same rigid bodies,
   joints and bone positions as the PMX, so the same input gives the same result as the PMX
 - When physics results are already baked into a glTF animation, the baked animation takes priority.

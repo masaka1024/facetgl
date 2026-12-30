@@ -14,7 +14,9 @@ FacetGL の物理エンジン (`src/physics/engine/`) は、C# のエンジン
 
 - Node.js (FacetGL のビルドと同じもの。`npm install` 済みであること)
 - [.NET SDK](https://dotnet.microsoft.com/download) 8 以降 (`dotnet --version` で確認)
-- C# エンジンのソース: `mmd2gltf-cs-physics` を clone したフォルダ
+- C# エンジンのソース: `mmd2gltf-cs-physics` を clone したフォルダ。
+  TypeScript 版と同じ変更が入った版を使ってください (今の TypeScript 版に合うのは `27eea89` (2026-12-27))。
+  `SymmetricBreakingDistance` の既定が ON だった古い版とは一致しません
 - 剛体のある PMX モデル 1 体 (**リポジトリには入れないこと**。`test-models/` に置けば Git の対象外です)
 
 ## 使い方
@@ -46,7 +48,7 @@ npm run parity -- --model test-models\IA.pmx --engine C:\src\mmd2gltf-cs-physics
 |---|---|
 | 既定設定 | 普段使う設定 |
 | 既定設定 (TypeScript のみ) | 高速化用の WebAssembly 部品を使わない経路 |
-| 既定外の設定 1・2 | ふだん使わない切り替え (split impulse など) の経路 |
+| 既定外の設定 1・2 | ふだん使わない切り替え (split impulse、`SymmetricBreakingDistance` ON など) の経路 |
 | 1ulp ずらした開始 × 2 | 開始状態をわずかに変えても、両者が同じように動くか |
 
 ## 結果の見方
